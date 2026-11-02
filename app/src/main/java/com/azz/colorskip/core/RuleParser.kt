@@ -215,6 +215,8 @@ object RuleParser {
             excludeKeywords = excludeKeywords,
             viewIds = viewIds,
             contentDescriptions = contentDescriptions,
+            maxTextLength = obj.optInt("maxTextLength", 32).coerceIn(8, 200),
+            strictContext = obj.optBoolean("strictContext", false),
             clickMode = clickMode,
             xPercent = coords?.first,
             yPercent = coords?.second,
@@ -302,6 +304,8 @@ object RuleParser {
             if (rule.contentDescriptions.isNotEmpty()) {
                 obj.put("contentDescriptions", JSONArray(rule.contentDescriptions))
             }
+            obj.put("maxTextLength", rule.maxTextLength)
+            obj.put("strictContext", rule.strictContext)
             obj.put("clickMode", if (rule.isCoordinate) "coordinate" else "node")
             rule.xPercent?.let { obj.put("xPercent", it.toDouble()) }
             rule.yPercent?.let { obj.put("yPercent", it.toDouble()) }

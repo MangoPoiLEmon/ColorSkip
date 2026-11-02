@@ -21,6 +21,19 @@ data class SkipRule(
     val excludeKeywords: List<String> = emptyList(),
     val viewIds: List<String> = emptyList(),
     val contentDescriptions: List<String> = emptyList(),
+    /**
+     * Keyword/contentDescription matching is ignored for nodes whose text is
+     * longer than this. Real splash buttons are short ("跳过 5", "Skip Ad"),
+     * while comments/video descriptions can contain "跳过" in normal content.
+     * viewId matches remain allowed because an ad SDK id is a strong signal.
+     */
+    val maxTextLength: Int = 32,
+    /**
+     * When true, bare "跳过"/"Skip" keywords additionally require a strong
+     * signal: an ad/skip viewId, or a position in the top-right corner. This
+     * prevents ordinary video titles/comments from being clicked.
+     */
+    val strictContext: Boolean = false,
     val clickMode: ClickMode = ClickMode.NODE,
     val xPercent: Float? = null,
     val yPercent: Float? = null,

@@ -98,6 +98,31 @@ class RuleParserTest {
     }
 
     @Test
+    fun parsesStrictContextAndMaxTextLength() {
+        val rule = RuleParser.parse(
+            """{"rules":[{"name":"strict","keywords":["跳过"],"maxTextLength":12,"strictContext":true}]}""",
+        ).rules.single()
+        assertEquals(12, rule.maxTextLength)
+        assertTrue(rule.strictContext)
+        val exported = RuleParser.toJson(listOf(rule))
+        val roundTrip = RuleParser.parse(exported).rules.single()
+        assertEquals(12, roundTrip.maxTextLength)
+        assertTrue(roundTrip.strictContext)
+    }
+
+    @Test
+    fun videoRuleUsesStrongContextAndCountdownId() {
+        val file = File("src/main/assets/rules/builtin_rules.json")
+        if (!file.exists()) return
+        val result = RuleParser.parse(file.readText())
+        val video = result.rules.first { it.id == "builtin.app.video" }
+        assertTrue(!video.keywords.contains("跳过"))
+        assertTrue(video.viewIds.contains("count_down"))
+        assertTrue(video.strictContext)
+        assertTrue(video.maxTextLength <= 16)
+    }
+
+    @Test
     fun englishKeywordsRequireWordBoundaries() {
         assertEquals(-1, TextMatcher.indexOf("ColorSkip", "Skip"))
         assertEquals(-1, TextMatcher.indexOf("colorskip-logs.txt", "Skip"))

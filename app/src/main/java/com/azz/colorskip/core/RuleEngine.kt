@@ -129,10 +129,16 @@ class RuleEngine(private val rulesProvider: () -> List<SkipRule>) {
         var label = ""
 
         for (t in texts) {
+            if (t.length > rule.maxTextLength) continue
             for (keyword in rule.keywords) {
                 if (keyword.isBlank()) continue
                 val idx = TextMatcher.indexOf(t, keyword)
                 if (idx < 0) continue
+                if (rule.strictContext && isBareSkipKeyword(keyword) &&
+                    !hasStrongSkipContext(node, shortId, viewId, screen)
+                ) {
+                    continue
+                }
                 val score = when {
                     t.equals(keyword, ignoreCase = true) -> 100
                     idx == 0 -> 90
@@ -147,6 +153,7 @@ class RuleEngine(private val rulesProvider: () -> List<SkipRule>) {
         }
 
         for (pattern in rule.contentDescriptions) {
+            if (desc.length > rule.maxTextLength) continue
             if (desc.isNotBlank() && desc.contains(pattern, ignoreCase = true)) {
                 val score = 92
                 if (score > bestScore) {
@@ -206,8 +213,34 @@ class RuleEngine(private val rulesProvider: () -> List<SkipRule>) {
         )
     }
 
-    private fun clickableAncestor(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
-        if (node.isClickable && node.isEnabled) return node
+    private fun isBareSkipKeyword(keyword: String): Boolean =
+        keyword.equals("跳过", ignoreCase = true) || keyword.equals("Skip", ignoreCase = true)
+
+    /**
+     * A bare "跳过" or "Skip" is safe only when it looks like an ad control:
+     * an ad SDK id, or a control in the top-right corner. Video titles and
+     * comments routinely contain the word "跳过" in their description.
+     */
+    private fun hasStrongSkipContext(
+        node: AccessibilityNodeInfo,
+        shortId: String,
+        viewId: String?,
+        screen: Rect,
+    ): Boolean {
+        val id = "$shortId ${viewId.orEmpty()}".lowercase()
+        if (id.contains("skip") || id.contains("splash") ||
+            id.contains("count") || id.contains("ad_")
+        ) {
+            return true
+        }
+        if (screen.width() <= 0 || screen.height() <= 0) return false
+        val bounds = Rect()
+        node.getBoundsInScreen(bounds)
+        return bounds.top < screen.height() / 3 &&
+            bounds.right > screen.width() * 2 / 3
+    }
+
+    private fun clickableAncestor(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {        if (node.isClickable && node.isEnabled) return node
         var current: AccessibilityNodeInfo? = node.parent
         var level = 0
         while (current != null && level < 4) {
