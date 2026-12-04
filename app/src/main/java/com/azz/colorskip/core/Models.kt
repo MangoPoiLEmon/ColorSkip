@@ -34,6 +34,12 @@ data class SkipRule(
      * prevents ordinary video titles/comments from being clicked.
      */
     val strictContext: Boolean = false,
+    /**
+     * Screen regions accepted for strictContext. Defaults to the usual
+     * top-right splash position; apps such as Baidu Tieba also use a
+     * bottom-left circular skip control.
+     */
+    val allowedZones: List<String> = listOf("top-right"),
     val clickMode: ClickMode = ClickMode.NODE,
     val xPercent: Float? = null,
     val yPercent: Float? = null,

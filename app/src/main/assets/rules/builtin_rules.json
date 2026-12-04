@@ -80,6 +80,18 @@
       "priority": 110
     },
     {
+      "id": "builtin.app.tieba",
+      "name": "百度贴吧开屏（右上 / 左下）",
+      "packages": ["com.baidu.tieba"],
+      "keywords": ["跳过", "跳过广告", "关闭广告"],
+      "excludeKeywords": ["跳过片头", "跳过预告", "跳过引导", "跳过教程", "视频", "评论", "简介", "直播"],
+      "viewIds": ["ksad_splash_circle_skip_view", "tt_splash_skip_btn", "ksad_splash_skip_view", "skip", "splash_skip", "ad_skip"],
+      "maxTextLength": 8,
+      "strictContext": true,
+      "allowedZones": ["top-right", "bottom-left"],
+      "priority": 130
+    },
+    {
       "id": "builtin.app.social",
       "name": "社交 / 工具开屏",
       "packages": [

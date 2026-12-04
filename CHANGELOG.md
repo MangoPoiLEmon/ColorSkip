@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.4 — 2026-12-04
+
+### Fixed
+
+- 新增百度贴吧专属开屏规则，支持左下角圆形倒计时「跳过」。
+- 支持 GKD 同款控件 ID：`ksad_splash_circle_skip_view`、`tt_splash_skip_btn`。
+- `strictContext` 新增 `allowedZones`，贴吧规则同时允许右上角和左下角。
+- 贴吧规则限制文本长度 8，并排除视频、评论、简介等正文。
+- 新增 1 个单元测试，总计 11/11 通过。
+
 ## 1.0.3 — 2026-11-02
 
 ### Fixed

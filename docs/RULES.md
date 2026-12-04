@@ -47,7 +47,8 @@ YAML 使用 SnakeYAML `SafeConstructor`，禁止任意类实例化；单文件�
 | `viewIds` | string[] | 空 | `viewIdResourceName` 的短 ID 或完整 ID，支持 `*`、`?` 通配；非通配时按包含匹配 |
 | `contentDescriptions` | string[] | 空 | 直接匹配 contentDescription |
 | `maxTextLength` | number | 32 | 文本/描述超过该长度时不做关键词匹配；防止视频标题、评论误命中 |
-| `strictContext` | boolean | false | 裸「跳过 / Skip」必须命中广告控件 ID 或位于屏幕右上角 |
+| `strictContext` | boolean | false | 裸「跳过 / Skip」必须命中广告控件 ID 或位于允许的屏幕区域 |
+| `allowedZones` | string[] | `["top-right"]` | `top-left` / `top-right` / `bottom-left` / `bottom-right`；贴吧左下角规则用 `["top-right","bottom-left"]` |
 | `clickMode` / `action` | string | `node` | `node` 或 `coordinate`（也接受 `tap` / `position` / `point`） |
 | `xPercent` | number | – | 坐标 X，`0.9` 或 `90` 都表示 90% |
 | `yPercent` | number | – | 坐标 Y |
@@ -80,6 +81,20 @@ YAML 使用 SnakeYAML `SafeConstructor`，禁止任意类实例化；单文件�
 - `strictContext`：必须命中 `skip` / `splash` / `count` / `ad_` 类 viewId，或节点位于屏幕右上角。
 
 Bilibili 的规则已移除裸「跳过」，改用 `count_down` 等开屏控件 ID；中文规则也排除了「视频 / 弹幕 / 观看 / UP主 / 评论 / 简介 / 直播」。
+
+百度贴吧使用单独的 `builtin.app.tieba` 规则，允许右上角和左下角，并匹配 GKD 同款控件：
+
+- `com.kwad.dy.sdk:id/ksad_splash_circle_skip_view`
+- `com.byted.pangle:id/tt_splash_skip_btn`
+
+如果你自己的 App 跳过按钮在其他位置，可在规则里设置：
+
+```json
+{
+  "strictContext": true,
+  "allowedZones": ["top-right", "bottom-left"]
+}
+```
 
 这会有意牺牲一部分覆盖率：如果某个 App 的跳过按钮不在右上角、也没有可识别 ID，内置规则不会点击。请为该 App 添加专属规则，或在规则里设置 `strictContext: false` 并自行承担误点风险。
 

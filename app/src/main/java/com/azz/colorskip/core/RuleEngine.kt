@@ -135,7 +135,7 @@ class RuleEngine(private val rulesProvider: () -> List<SkipRule>) {
                 val idx = TextMatcher.indexOf(t, keyword)
                 if (idx < 0) continue
                 if (rule.strictContext && isBareSkipKeyword(keyword) &&
-                    !hasStrongSkipContext(node, shortId, viewId, screen)
+                    !hasStrongSkipContext(node, shortId, viewId, screen, rule.allowedZones)
                 ) {
                     continue
                 }
@@ -226,6 +226,7 @@ class RuleEngine(private val rulesProvider: () -> List<SkipRule>) {
         shortId: String,
         viewId: String?,
         screen: Rect,
+        allowedZones: List<String>,
     ): Boolean {
         val id = "$shortId ${viewId.orEmpty()}".lowercase()
         if (id.contains("skip") || id.contains("splash") ||
@@ -236,8 +237,19 @@ class RuleEngine(private val rulesProvider: () -> List<SkipRule>) {
         if (screen.width() <= 0 || screen.height() <= 0) return false
         val bounds = Rect()
         node.getBoundsInScreen(bounds)
-        return bounds.top < screen.height() / 3 &&
-            bounds.right > screen.width() * 2 / 3
+        val leftThird = bounds.left < screen.width() / 3
+        val rightThird = bounds.right > screen.width() * 2 / 3
+        val topThird = bounds.top < screen.height() / 3
+        val bottomThird = bounds.top > screen.height() * 2 / 3
+        return allowedZones.any { zone ->
+            when (zone) {
+                "top-left" -> topThird && leftThird
+                "top-right" -> topThird && rightThird
+                "bottom-left" -> bottomThird && leftThird
+                "bottom-right" -> bottomThird && rightThird
+                else -> false
+            }
+        }
     }
 
     private fun clickableAncestor(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {        if (node.isClickable && node.isEnabled) return node

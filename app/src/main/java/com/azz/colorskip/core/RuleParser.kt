@@ -178,6 +178,10 @@ object RuleParser {
             .map { it.trim().take(MAX_KEYWORD_LENGTH) }
             .filter { it.isNotEmpty() }
             .take(MAX_KEYWORDS)
+        val allowedZones = stringList(obj, "allowedZones", "zones")
+            .map { it.trim().lowercase() }
+            .filter { it in setOf("top-left", "top-right", "bottom-left", "bottom-right") }
+            .ifEmpty { listOf("top-right") }
 
         val action = obj.optString("clickMode", obj.optString("action", "node"))
             .lowercase()
@@ -217,6 +221,7 @@ object RuleParser {
             contentDescriptions = contentDescriptions,
             maxTextLength = obj.optInt("maxTextLength", 32).coerceIn(8, 200),
             strictContext = obj.optBoolean("strictContext", false),
+            allowedZones = allowedZones,
             clickMode = clickMode,
             xPercent = coords?.first,
             yPercent = coords?.second,
@@ -306,6 +311,9 @@ object RuleParser {
             }
             obj.put("maxTextLength", rule.maxTextLength)
             obj.put("strictContext", rule.strictContext)
+            if (rule.allowedZones != listOf("top-right")) {
+                obj.put("allowedZones", JSONArray(rule.allowedZones))
+            }
             obj.put("clickMode", if (rule.isCoordinate) "coordinate" else "node")
             rule.xPercent?.let { obj.put("xPercent", it.toDouble()) }
             rule.yPercent?.let { obj.put("yPercent", it.toDouble()) }

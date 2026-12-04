@@ -100,14 +100,28 @@ class RuleParserTest {
     @Test
     fun parsesStrictContextAndMaxTextLength() {
         val rule = RuleParser.parse(
-            """{"rules":[{"name":"strict","keywords":["跳过"],"maxTextLength":12,"strictContext":true}]}""",
+            """{"rules":[{"name":"strict","keywords":["跳过"],"maxTextLength":12,"strictContext":true,"allowedZones":["top-right","bottom-left"]}]}""",
         ).rules.single()
         assertEquals(12, rule.maxTextLength)
         assertTrue(rule.strictContext)
+        assertEquals(listOf("top-right", "bottom-left"), rule.allowedZones)
         val exported = RuleParser.toJson(listOf(rule))
         val roundTrip = RuleParser.parse(exported).rules.single()
         assertEquals(12, roundTrip.maxTextLength)
         assertTrue(roundTrip.strictContext)
+        assertEquals(listOf("top-right", "bottom-left"), roundTrip.allowedZones)
+    }
+
+    @Test
+    fun tiebaRuleSupportsBottomLeftSkip() {
+        val file = File("src/main/assets/rules/builtin_rules.json")
+        if (!file.exists()) return
+        val result = RuleParser.parse(file.readText())
+        val tieba = result.rules.first { it.id == "builtin.app.tieba" }
+        assertTrue(tieba.packages.contains("com.baidu.tieba"))
+        assertTrue(tieba.allowedZones.contains("bottom-left"))
+        assertTrue(tieba.viewIds.contains("ksad_splash_circle_skip_view"))
+        assertTrue(tieba.maxTextLength <= 8)
     }
 
     @Test
